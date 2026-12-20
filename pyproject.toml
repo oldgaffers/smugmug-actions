@@ -10,6 +10,16 @@ dependencies = [
     "requests-oauthlib>=2.0.0",
 ]
 
+[dependency-groups]
+dev = [
+    "pytest>=8.3.4",
+    "pytest-cov>=6.0.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--cov=smugmug_actions --cov-branch --cov-report=term-missing --cov-fail-under=100"
+
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"

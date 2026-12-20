@@ -6,5 +6,7 @@ This project uses [uv](https://docs.astral.sh/uv/) for Python dependency managem
 
 ```sh
 uv sync
-uv run python -m compileall smugmug_actions
+uv run pytest
 ```
+
+The test suite requires at least 90% coverage of `smugmug_actions`.

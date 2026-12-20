@@ -9,9 +9,9 @@ def albumName(name, oga_no):
 def createAlbum(boat_name, oga_no):
     name = albumName(boat_name, oga_no)
     smugmug = getRequestsHandler()
-    log(f'createAlbum {name}')
+    print(f'createAlbum {name}')
     r = smugmug.post(
-'https://www.smugmug.com/api/v2/folder/user/oga/Boats!albums',
+        'https://www.smugmug.com/api/v2/folder/user/oga/Boats!albums',
         json.dumps({ 'UrlName': f'OGA-{oga_no}', 'Name': name }),
         headers={'Accept':'application/json', 'Content-Type': 'application/json'}
     )
@@ -55,7 +55,7 @@ def getAlbumKey(name, oga_no):
             if len(albums)>0:
               albumKey = albums[0]['AlbumKey']
               return { 'statusCode': r.status_code, 'body': json.dumps({'albumKey': albumKey}) }
-            return { 'statusCode': r.status_code, 'body': json.dumps(j) }
+            return { 'statusCode': r.status_code, 'body': json.dumps(js) }
         except:
             print(f"no album for {searchText} response was {r.text}")
             return { 'statusCode': 404, 'body': json.dumps(r.text) }
