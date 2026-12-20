@@ -35,8 +35,6 @@ Resources:
             ParameterName: MAIL_*
         - SSMParameterReadPolicy:
             ParameterName: SMUGMUG/*
-        - SQSSendMessagePolicy:
-            QueueName: logging
         - S3ReadPolicy:
             BucketName: boatregister-upload
         - S3CrudPolicy:

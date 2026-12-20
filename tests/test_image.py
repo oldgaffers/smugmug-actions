@@ -43,7 +43,6 @@ def test_thumbnail_invalid_and_failed_response(monkeypatch):
     response.json.return_value = {}
     monkeypatch.setattr(image_module.requests, "get", Mock(return_value=response))
     monkeypatch.setattr(image_module, "getApiKey", lambda: "key")
-    monkeypatch.setattr(image_module, "log", Mock())
 
     assert image_module.thumbnail("album", None) == {"statusCode": 404, "body": '"invalid"'}
     response = Mock(ok=False, status_code=503, text="offline")
@@ -99,7 +98,6 @@ def test_image_no_album_image_and_invalid_response(monkeypatch):
     assert json.loads(image_module.image("album")["body"]) == {"Other": "value"}
 
     response.json.return_value = {}
-    monkeypatch.setattr(image_module, "log", Mock())
     assert image_module.image("album") == {"statusCode": 404, "body": '"invalid"'}
 
 

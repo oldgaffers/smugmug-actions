@@ -1,6 +1,5 @@
 import json
 import requests
-from smugmug_actions.log import log
 from smugmug_actions.auth import getApiKey
 
 def thumbnail(albumKey, beta):
@@ -27,7 +26,7 @@ def thumbnail(albumKey, beta):
                 }) }
             return { 'statusCode': r.status_code, 'body': json.dumps(j) }
         except:
-            log(f"no thumbnail for album {albumKey} response was {r.text}")
+            print(f"no thumbnail for album {albumKey} response was {r.text}")
             return { 'statusCode': 404, 'body': json.dumps(r.text) }
     return { 'statusCode': r.status_code, 'body': json.dumps(r.text) }
 
@@ -66,6 +65,6 @@ def image(albumKey):
                 return largestImage(j['AlbumImage']['ImageKey'], j['AlbumImage']['FormattedValues']['Caption']['text'])
             return { 'statusCode': r.status_code, 'body': json.dumps(j) }
         except:
-            log(f"no thumbnail for album {albumKey} response was {r.text}")
+            print(f"no thumbnail for album {albumKey} response was {r.text}")
             return { 'statusCode': 404, 'body': json.dumps(r.text) }
     return { 'statusCode': r.status_code, 'body': json.dumps(r.text) }
