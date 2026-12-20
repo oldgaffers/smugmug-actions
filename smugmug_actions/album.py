@@ -1,13 +1,18 @@
 import json
-from smugmug_actions.log import log
 from smugmug_actions.auth import getRequestsHandler, getApiKey
 
-def createAlbum(name, oga_no):
+def albumName(name, oga_no):
+    if oga_no == '-':
+        return name
+    return f'{name} ({oga_no})'
+
+def createAlbum(boat_name, oga_no):
+    name = albumName(boat_name, oga_no)
     smugmug = getRequestsHandler()
-    log(f'createAlbum {name}, {oga_no}')
+    log(f'createAlbum {name}')
     r = smugmug.post(
-        'https://www.smugmug.com/api/v2/folder/user/oga/Boats!albums',
-        json.dumps({ 'UrlName': f'OGA-{oga_no}', 'Name': f'{name} ({oga_no})' }),
+'https://www.smugmug.com/api/v2/folder/user/oga/Boats!albums',
+        json.dumps({ 'UrlName': f'OGA-{oga_no}', 'Name': name }),
         headers={'Accept':'application/json', 'Content-Type': 'application/json'}
     )
     if r.status_code == 201:
@@ -17,7 +22,7 @@ def createAlbum(name, oga_no):
             'body': { 'oga_no': oga_no, 'albumKey': r.json()['Response']['Album']['AlbumKey'] },
         }
     if r.status_code == 409:
-        log(f'duplicate OGA no {oga_no}')
+        print(f'duplicate OGA no {oga_no}')
         album = r.json()['Conflicts']['/api/v2/folder/user/oga/Boats!albums']['Album']
         return {
             'statusCode': r.status_code,
@@ -30,11 +35,8 @@ def createAlbum(name, oga_no):
     }
 
 def getAlbumKey(name, oga_no):
+    searchText = albumName(name, oga_no)
     apiKey = getApiKey()
-    if oga_no == '-':
-        text = name
-    else:
-        text = f'{name} ({oga_no})'
     smugmug = getRequestsHandler()
     r = smugmug.get(f'https://api.smugmug.com/api/v2/album!search',
         headers={'accept': 'application/json' },
@@ -43,7 +45,7 @@ def getAlbumKey(name, oga_no):
             'Scope': '/api/v2/user/oga',
             'SortDirection': 'Descending',
             'SortMethod': 'Rank',
-            'Text': text,
+            'Text': searchText,
         }
     )
     if r.ok:
@@ -55,7 +57,6 @@ def getAlbumKey(name, oga_no):
               return { 'statusCode': r.status_code, 'body': json.dumps({'albumKey': albumKey}) }
             return { 'statusCode': r.status_code, 'body': json.dumps(j) }
         except:
-            log(f"no album for {text} response was {r.text}")
+            print(f"no album for {searchText} response was {r.text}")
             return { 'statusCode': 404, 'body': json.dumps(r.text) }
-    print(r.status_code, r.text, text)
     return { 'statusCode': r.status_code, 'body': json.dumps(r.text) }
