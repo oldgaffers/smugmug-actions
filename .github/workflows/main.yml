@@ -14,16 +14,20 @@ jobs:
     runs-on: ubuntu-24.04-arm
     steps:
       - name: checkout source code
-        uses: actions/checkout@v1
-      - uses: actions/setup-python@v4
+        uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
-          python-version: '3.13' 
-      - uses: abatilo/actions-poetry@v2
+          python-version: '3.13'
+      - name: install uv
+        uses: astral-sh/setup-uv@v7
         with:
-          poetry-version: '1.2.2'
+          enable-cache: true
       - name: package
         run: |
-          poetry run pip install -t dist .
+          uv sync --locked --no-dev
+          mkdir -p dist
+          uv export --locked --no-dev --no-emit-project --no-hashes --format requirements-txt | uv pip install --target dist -r -
+          uv pip install --target dist --no-deps .
           cd dist
           zip -x '*.pyc' -r ../lambda.zip .
       - name: cred
