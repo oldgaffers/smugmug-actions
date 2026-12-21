@@ -35,7 +35,31 @@ Resources:
             ParameterName: MAIL_*
         - SSMParameterReadPolicy:
             ParameterName: SMUGMUG/*
+        - SQSSendMessagePolicy:
+            QueueName: logging
         - S3ReadPolicy:
             BucketName: boatregister-upload
         - S3CrudPolicy:
             BucketName: boatregister-public
+  BoatRegisterIntegration:
+    Type: AWS::ApiGatewayV2::Integration
+    Properties:
+      ApiId: !ImportValue shared-api-id
+      IntegrationType: AWS_PROXY
+      IntegrationUri: !GetAtt smugmugcreatealbum.Arn
+      PayloadFormatVersion: "2.0"
+  SmugMugRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !ImportValue shared-api-id
+      RouteKey: ANY /image/{proxy+}
+      Target: !Sub integrations/${BoatRegisterIntegration}
+  APIPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref smugmugcreatealbum
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub
+        - arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${ApiId}/*/*/image/*
+        - ApiId: !ImportValue shared-api-id
