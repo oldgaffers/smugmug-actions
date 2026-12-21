@@ -41,11 +41,11 @@ def lambda_handler(event, context):
     if event['requestContext']['http']['method'] == 'GET':
         qsp = event['queryStringParameters']
         path = event['requestContext']['http']['path']
-        if path == '/thumb':
+        if path.endswith('/thumb'):
             return thumbnail(qsp['album_key'], qsp.get('beta', None))
-        elif path == '/li':
+        elif path.endswith('/li'):
             return image(qsp['album_key'])
-        elif path == '/album':
+        elif path.endswith('/album'):
             return getAlbumKey(qsp['name'], qsp['oga_no'])
         else:
             return { 'statusCode': 400, 'body': json.dumps('unknown request') }
